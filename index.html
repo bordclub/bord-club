@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BORD CLUB — школа сноуборда</title>
+<style>
+:root{
+  --bg:#0b1220; --bg2:#0e1726; --card:#141f33; --card2:#182540;
+  --acc:#5cc3ff; --acc2:#8fdcff; --accDark:#2f8ec4;
+  --txt:#eaf3fb; --mut:#8fa6bd; --ok:#3ecf8e; --warn:#ffb84d; --bad:#ff6b6b;
+  --line:#22314c; --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,Arial,sans-serif;padding-bottom:80px}
+header{position:sticky;top:0;z-index:50;background:rgba(11,18,32,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:12px}
+header .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:2px;font-size:18px}
+header .brand small{display:block;font-weight:400;letter-spacing:1px;color:var(--mut);font-size:10px}
+main{max-width:960px;margin:0 auto;padding:18px 14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);display:flex;z-index:60}
+nav button{flex:1;background:none;border:none;color:var(--mut);padding:10px 4px 12px;font-size:11px;cursor:pointer;position:relative}
+nav button .ic{font-size:20px;display:block}
+nav button.on{color:var(--acc)}
+nav .badge{position:absolute;top:4px;right:calc(50% - 22px);background:var(--bad);color:#fff;font-size:10px;font-weight:700;min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+h1{font-size:26px;margin:8px 0 4px}
+h2{font-size:20px;margin:18px 0 10px}
+h3{font-size:16px;margin:12px 0 8px}
+.sub{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.hero{position:relative;border-radius:20px;overflow:hidden;padding:26px 20px;background:linear-gradient(135deg,#123,#0b1220 60%),radial-gradient(circle at 80% 20%,rgba(92,195,255,.25),transparent 60%)}
+.hero .logo{width:110px;height:110px;margin-bottom:14px}
+.hero h1{font-size:30px;letter-spacing:2px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:640px){.g2,.g3{grid-template-columns:1fr}}
+.btn{display:inline-block;background:var(--acc);color:#06202f;border:none;border-radius:12px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer;text-align:center}
+.btn.block{display:block;width:100%}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.btn.small{padding:7px 12px;font-size:13px;border-radius:9px}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.btn.ok{background:var(--ok);color:#03291a}
+.btn:disabled{opacity:.4;cursor:default}
+input,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px 12px;font-size:15px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 5px;letter-spacing:.5px}
+.field{margin-bottom:6px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.pill.new{background:rgba(255,184,77,.15);color:var(--warn)}
+.pill.ok{background:rgba(62,207,142,.15);color:var(--ok)}
+.pill.cancel{background:rgba(255,107,107,.15);color:var(--bad)}
+.chip{display:inline-block;background:var(--bg2);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;margin:0 6px 6px 0}
+.chip.on{background:var(--acc);color:#06202f;border-color:var(--acc);font-weight:700}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:center}
+.stat .v{font-size:24px;font-weight:800;color:var(--acc)}
+.stat .t{font-size:12px;color:var(--mut);margin-top:3px}
+.act-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.act-card .top{padding:16px 16px 8px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.act-card .nm{font-weight:700;font-size:17px}
+.act-card .ds{color:var(--mut);font-size:13px;padding:0 16px}
+.price-row{display:flex;gap:8px;padding:10px 16px 4px;flex-wrap:wrap}
+.price-tag{background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-size:13px}
+.price-tag b{color:var(--acc)}
+.act-card .foot{padding:10px 16px 14px}
+.slot-row{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.slot-row:last-child{border-bottom:none}
+.slot-time{font-weight:800;font-size:16px;min-width:60px;color:var(--acc2)}
+.slot-info{flex:1;font-size:13px;color:var(--mut)}
+.slot-info b{color:var(--txt)}
+.slot-full{color:var(--bad)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{text-align:center;font-size:11px;color:var(--mut);padding:4px 0}
+.cal .day{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px;cursor:pointer}
+.cal .day.off{opacity:.3;pointer-events:none}
+.cal .day.sel{background:var(--acc);color:#06202f;font-weight:800;border-color:var(--acc)}
+.cal .day.today{border-color:var(--acc2)}
+.cal .dot{position:absolute;bottom:5px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.cal .day.sel .dot{background:#06202f}
+.mrow{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.mrow .btn{padding:8px 14px}
+.banner{border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+.banner.ok{background:rgba(62,207,142,.12);border:1px solid rgba(62,207,142,.4);color:var(--ok)}
+.banner.warn{background:rgba(255,184,77,.12);border:1px solid rgba(255,184,77,.4);color:var(--warn)}
+.feed-item{display:flex;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.feed-item:last-child{border:none}
+.feed-item .fi{font-size:18px}
+.feed-item .ft{color:var(--mut);font-size:12px;margin-top:2px}
+.feed-item.unread{background:rgba(92,195,255,.06);border-radius:10px;padding:10px}
+.bk-item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px;margin-bottom:10px}
+.bk-item .r1{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.bk-item .num{color:var(--mut);font-size:12px}
+.bk-item .meta{font-size:14px;color:var(--mut);line-height:1.5}
+.bk-item .meta b{color:var(--txt)}
+.sch-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sch-row:last-child{border:none}
+.sch-row .st{font-weight:800;color:var(--acc2);min-width:52px}
+.sch-row input[type=range]{width:110px;padding:0}
+.sch-row select{width:auto;min-width:130px}
+.sch-row .sw{width:44px;height:24px;border-radius:12px;background:var(--line);position:relative;cursor:pointer;flex:none}
+.sch-row .sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#8fa6bd;transition:.2s}
+.sch-row .sw.on{background:var(--acc)}
+.sch-row .sw.on::after{left:23px;background:#06202f}
+.overlay{position:fixed;inset:0;background:rgba(4,8,16,.8);z-index:100;display:flex;align-items:center;justify-content:center;padding:18px}
+.receipt{background:var(--card);border:1px solid var(--acc);border-radius:20px;max-width:420px;width:100%;padding:24px;max-height:90vh;overflow:auto}
+.receipt .rc-head{text-align:center;margin-bottom:6px}
+.receipt .rc-head .big{font-size:42px}
+.receipt h3{text-align:center;font-size:18px}
+.receipt .rc-num{text-align:center;color:var(--acc);font-weight:800;font-size:20px;margin:4px 0 12px}
+.receipt table{width:100%;border-collapse:collapse;font-size:14px}
+.receipt td{padding:7px 0;border-bottom:1px dashed var(--line);vertical-align:top}
+.receipt td:first-child{color:var(--mut)}
+.receipt td:last-child{text-align:right;font-weight:600}
+.receipt .total td{border-bottom:none;font-size:17px;font-weight:800;color:var(--acc);padding-top:12px}
+.hidden{display:none!important}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:14px}
+.admin-nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.top3{display:flex;gap:8px;align-items:flex-start}
+.top3 .rank{font-size:20px;font-weight:800;color:var(--acc);min-width:28px}
+.feat{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.feat .ic{font-size:26px}
+.feat b{display:block;margin-bottom:2px}
+.feat span{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span id="logoBox"></span>
+    <span id="brandName">BORD CLUB<small id="brandSub">школа сноуборда</small></span>
+  </div>
+</header>
+
+<main>
+  <!-- ГЛАВНАЯ -->
+  <section id="v-home" class="hidden">
+    <div class="hero card">
+      <div id="heroLogo"></div>
+      <h1 id="heroName">BORD CLUB</h1>
+      <p class="sub" style="max-width:420px">Учим уверенно стоять на доске: от первого спуска до чистого карвинга. Инструкторы, свободные слоты и запись за минуту.</p>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" onclick="go('calendar')">Свободное время</button>
+        <button class="btn ghost" onclick="go('catalog')">Каталог занятий</button>
+      </div>
+    </div>
+    <h2>Как это работает</h2>
+    <div class="feat"><div class="ic">📋</div><div><b>Выберите занятие</b><span>Программа и уровень — от первых шагов до трюков</span></div></div>
+    <div class="feat"><div class="ic">🗓️</div><div><b>Найдите свободный слот</b><span>В календаре видно, где есть места</span></div></div>
+    <div class="feat"><div class="ic">✅</div><div><b>Запишитесь и получите квитанцию</b><span>Админ подтвердит — придёт уведомление</span></div></div>
+    <h2>Популярные занятия</h2>
+    <div id="homeTop"></div>
+  </section>
+
+  <!-- КАТАЛОГ -->
+  <section id="v-catalog" class="hidden">
+    <h1>Каталог занятий</h1>
+    <p class="sub" style="margin-bottom:14px">Цены указаны за 2 и 3 часа обучения</p>
+    <div id="catalogList"></div>
+  </section>
+
+  <!-- КАЛЕНДАРЬ -->
+  <section id="v-calendar" class="hidden">
+    <h1>Календарь</h1>
+    <p class="sub" style="margin-bottom:12px">Точка под числом — есть свободные места</p>
+    <div class="mrow">
+      <button class="btn small ghost" onclick="calShift(-1)">←</button>
+      <b id="calMonth" style="flex:1;text-align:center;font-size:17px"></b>
+      <button class="btn small ghost" onclick="calShift(1)">→</button>
+    </div>
+    <div class="card"><div class="cal" id="calGrid"></div></div>
+    <div id="calDay"></div>
+  </section>
+
+  <!-- ЗАПИСЬ -->
+  <section id="v-book" class="hidden">
+    <h1>Запись на занятие</h1>
+    <form id="bookForm" class="card" onsubmit="return submitBook(event)">
+      <div id="bookSlotInfo" class="banner ok hidden"></div>
+      <label>Программа</label>
+      <select id="bAct" onchange="updateTotal()" required></select>
+      <label>Уровень</label>
+      <select id="bLvl"><option>Новичок</option><option>Продолжающий</option><option>Профи</option></select>
+      <label>Длительность обучения</label>
+      <div id="bDur"></div>
+      <label>Инструктор</label>
+      <select id="bInst"></select>
+      <label>Дата</label>
+      <input type="date" id="bDate" required onchange="renderDurPrices()">
+      <label>Время</label>
+      <select id="bTime" required onchange="checkSlotFree()"></select>
+      <label>Ваше имя</label>
+      <input type="text" id="bName" placeholder="Иван Петров" required>
+      <label>Телефон</label>
+      <input type="tel" id="bPhone" placeholder="+7 900 000-00-00" required>
+      <div class="card" style="background:var(--bg2);margin:14px 0 12px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="sub" id="totalDesc">Итого</span>
+          <b id="totalVal" style="font-size:22px;color:var(--acc)"></b>
+        </div>
+      </div>
+      <button type="submit" class="btn block">Записаться</button>
+    </form>
+  </section>
+
+  <!-- МОИ ЗАПИСИ -->
+  <section id="v-bookings" class="hidden">
+    <h1>Мои записи</h1>
+    <div id="notifyBanner"></div>
+    <div id="bookingsList"></div>
+  </section>
+
+  <!-- АДМИН -->
+  <section id="v-admin" class="hidden">
+    <div id="adminLogin" class="card" style="max-width:360px;margin:30px auto;text-align:center">
+      <h2>Панель администратора</h2>
+      <p class="sub" style="margin-bottom:12px">Введите логин и пароль</p>
+      <input type="text" id="aLogin" placeholder="Логин (admin)" style="margin-bottom:10px">
+      <input type="password" id="aPass" placeholder="Пароль (bordclub)" style="margin-bottom:14px">
+      <button class="btn block" onclick="adminLogin()">Войти</button>
+      <p class="sub" style="margin-top:10px;font-size:12px">admin / bordclub</p>
+    </div>
+    <div id="adminPanel" class="hidden">
+      <div class="admin-nav" id="adminNav"></div>
+      <div id="adminBody"></div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-v="home" onclick="go('home')"><span class="ic">🏠</span>Главная</button>
+  <button data-v="catalog" onclick="go('catalog')"><span class="ic">🏂</span>Каталог</button>
+  <button data-v="calendar" onclick="go('calendar')"><span class="ic">🗓️</span>Календарь</button>
+  <button data-v="bookings" onclick="go('bookings')"><span class="ic">🎟️</span>Записи</button>
+  <button data-v="admin" onclick="go('admin')" id="navAdmin"><span class="ic">⚙️</span>Админ<span class="badge hidden" id="adminBadge"></span></button>
+</nav>
+
+<div class="overlay hidden" id="receiptOverlay">
+  <div class="receipt">
+    <div class="rc-head"><div class="big">✅</div><h3>Вы записаны!</h3></div>
+    <div class="rc-num" id="rcNum"></div>
+    <table id="rcTable"></table>
+    <p class="sub" style="font-size:12px;margin-top:10px;text-align:center">Администратор подтвердит запись — уведомление появится во вкладке «Записи»</p>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn ghost block" onclick="downloadReceipt()">Скачать квитанцию</button>
+      <button class="btn block" onclick="closeReceipt()">Готово</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= ЛОГОТИП ================= */
+function logoSVG(sz){
+  return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">'
+  +'<rect x="2" y="2" width="116" height="116" rx="18" fill="#0a0a0a" stroke="#e8e8e8" stroke-width="2"/>'
+  +'<line x1="18" y1="14" x2="102" y2="106" stroke="#f5f5f5" stroke-width="4" stroke-linecap="round"/>'
+  +'<line x1="102" y1="14" x2="18" y2="106" stroke="#f5f5f5" stroke-width="4" stroke-linecap="round"/>'
+  +'<g stroke="#f5f5f5" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">'
+  +'<circle cx="60" cy="22" r="5.5"/><path d="M60 28 v16 M54 33 h12 M53 44 l7 6 7 -6"/><ellipse cx="60" cy="49" rx="17" ry="5"/>'
+  +'<circle cx="26" cy="44" r="5.5"/><path d="M26 50 v14 M26 56 l11 -9 M26 56 l-9 4"/><ellipse cx="24" cy="70" rx="16" ry="5" transform="rotate(-12 24 70)"/>'
+  +'<circle cx="94" cy="44" r="5.5"/><path d="M94 50 v13 M94 56 l-10 -8 M94 56 l10 3"/><path d="M86 72 q8 -7 16 0"/><ellipse cx="94" cy="76" rx="16" ry="4.5"/>'
+  +'<circle cx="60" cy="76" r="5.5"/><path d="M60 82 v16 M55 86 l5 3 5 -3"/><path d="M71 84 v22" /><circle cx="71" cy="96" r="2.5"/>'
+  +'</g></svg>';
+}
+
+/* ================= ДАННЫЕ ================= */
+var LS='bordclub_v5';
+function load(){
+  try{ S=JSON.parse(localStorage.getItem(LS)) }catch(e){ S=null }
+  if(!S || !S.activities){
+    S={
+      counter:1041,
+      activities:[
+        {id:1,name:'Первый спуск',desc:'Знакомство с доской, стойка, торможение и падения без страха — идеальный старт.',p2:2000,p3:2800},
+        {id:2,name:'Карвинг',desc:'Чистые дуги, кантование и контроль скорости на разгонах.',p2:2400,p3:3400},
+        {id:3,name:'Фристайл',desc:'Прыжки, бокс и первые трюки в сноупарке с инструктором.',p2:2600,p3:3600},
+        {id:4,name:'Детская школа',desc:'Игровая методика для юных райдеров 6–12 лет.',p2:1800,p3:2500},
+        {id:5,name:'Групповой урок',desc:'Урок в компании до 6 человек — весело и выгодно.',p2:1500,p3:2100},
+        {id:6,name:'Индивидуальная тренировка',desc:'Персональная программа один на один с тренером.',p2:3500,p3:5000}
+      ],
+      instructors:[
+        {id:1,name:'Максим Орлов',spec:'Карвинг, фристайл'},
+        {id:2,name:'Анна Ветрова',spec:'Начинающие, дети'},
+        {id:3,name:'Денис Крайнов',spec:'Фристайл, прогрессия'}
+      ],
+      slots:[], bookings:[], feed:[],
+      settings:{club:'BORD CLUB',phone:'+7 (383) 000-11-22',addr:'Новосибирск, ул. Лыжная, 7',start:10,end:20,interval:120,cap:6,pass:'bordclub'}
+    };
+    seedSlots();
+    save();
+  }
+}
+function save(){ localStorage.setItem(LS,JSON.stringify(S)); }
+function pad(n){ return (n<10?'0':'')+n }
+function dstr(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()) }
+function todayStr(){ return dstr(new Date()) }
+function addDays(s,n){ var p=s.split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]); d.setDate(d.getDate()+n); return dstr(d) }
+function fmtDate(s){ var p=s.split('-'); var M=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']; var W=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота']; var d=new Date(+p[0],+p[1]-1,+p[2]); return d.getDate()+' '+M[d.getMonth()]+', '+W[d.getDay()] }
+function fmtDT(ts){ var d=new Date(ts); return pad(d.getDate())+'.'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes()) }
+function minutes(t){ var p=t.split(':'); return +p[0]*60+ +p[1] }
+function tstr(m){ return pad(Math.floor(m/60))+':'+pad(m%60) }
+
+function seedSlots(){
+  S.slots=[];
+  for(var i=0;i<14;i++){
+    var d=addDays(todayStr(),i);
+    for(var m=S.settings.start*60; m<S.settings.end*60; m+=S.settings.interval){
+      S.slots.push({id:uid(),date:d,time:tstr(m),cap:S.settings.cap,open:true,inst:''});
+    }
+  }
+}
+function uid(){ return Math.random().toString(36).slice(2,9) }
+function slotById(id){ for(var i=0;i<S.slots.length;i++) if(S.slots[i].id===id) return S.slots[i]; return null }
+function actById(id){ for(var i=0;i<S.activities.length;i++) if(S.activities[i].id==id) return S.activities[i]; return null }
+function instById(id){ for(var i=0;i<S.instructors.length;i++) if(S.instructors[i].id==id) return S.instructors[i]; return null }
+function instName(v){ if(v==='any') return 'Любой свободный'; var i=instById(v); return i?i.name:'—' }
+function activeBk(slotId){ var c=0; S.bookings.forEach(function(b){ if(b.slotId===slotId && b.status!=='cancel') c++ }); return c }
+function slotAvail(sl){ return Math.max(0, sl.cap - activeBk(sl.id)) }
+
+function addFeed(type,icon,text){
+  S.feed.unshift({id:uid(),type:type,icon:icon,text:text,ts:Date.now(),read:false});
+  if(S.feed.length>60) S.feed.length=60;
+}
+
+/* ================= НАВИГАЦИЯ ================= */
+var curTab='home';
+function go(v){
+  curTab=v;
+  ['home','catalog','calendar','book','bookings','admin'].forEach(function(x){ document.getElementById('v-'+x).classList.add('hidden') });
+  document.getElementById('v-'+v).classList.remove('hidden');
+  document.querySelectorAll('nav button').forEach(function(b){ b.classList.toggle('on', b.dataset.v===v) });
+  window.scrollTo(0,0);
+  if(v==='home') renderHome();
+  if(v==='catalog') renderCatalog();
+  if(v==='calendar') renderCalendar();
+  if(v==='book') openBookingForm();
+  if(v==='bookings') renderBookings();
+  if(v==='admin') renderAdmin();
+  updateBadge();
+}
+function updateBadge(){
+  var n=S.feed.filter(function(f){return !f.read}).length;
+  var el=document.getElementById('adminBadge');
+  el.classList.toggle('hidden',n===0); el.textContent=n;
+}
+
+/* ================= ГЛАВНАЯ ================= */
+function renderHome(){
+  document.getElementById('heroLogo').innerHTML='<div class="logo">'+logoSVG(110)+'</div>';
+  document.getElementById('heroName').textContent=S.settings.club;
+  document.getElementById('brandName').firstChild.textContent=S.settings.club;
+  document.getElementById('brandSub').textContent='школа сноуборда · '+S.settings.addr.split(',')[0];
+  var counts={};
+  S.bookings.forEach(function(b){ if(b.status!=='cancel') counts[b.actId]=(counts[b.actId]||0)+1 });
+  var top=S.activities.slice().sort(function(a,b){ return (counts[b.id]||0)-(counts[a.id]||0) }).slice(0,3);
+  var h='';
+  top.forEach(function(a,i){
+    h+='<div class="act-card"><div class="top top3"><span class="rank">'+(i+1)+'</span><div><div class="nm">'+a.name+'</div><div class="ds">'+a.desc+'</div></div><button class="btn small" onclick="openBook('+a.id+')">Записаться</button></div><div class="price-row"><span class="price-tag">2 ч — <b>'+a.p2+' ₽</b></span><span class="price-tag">3 ч — <b>'+a.p3+' ₽</b></span></div></div>';
+  });
+  document.getElementById('homeTop').innerHTML=h;
+}
+
+/* ================= КАТАЛОГ ================= */
+function renderCatalog(){
+  var h='';
+  S.activities.forEach(function(a){
+    h+='<div class="act-card"><div class="top"><div><div class="nm">'+a.name+'</div><div class="ds" style="margin-top:4px">'+a.desc+'</div></div></div><div class="price-row"><span class="price-tag">2 ч — <b>'+a.p2+' ₽</b></span><span class="price-tag">3 ч — <b>'+a.p3+' ₽</b></span></div><div class="foot"><button class="btn" onclick="openBook('+a.id+')">Записаться</button></div></div>';
+  });
+  document.getElementById('catalogList').innerHTML=h;
+}
+
+/* ================= КАЛЕНДАРЬ ================= */
+var calY,calM,selDate=null;
+function renderCalendar(){
+  var now=new Date();
+  if(calY===undefined){ calY=now.getFullYear(); calM=now.getMonth(); }
+  var M=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  document.getElementById('calMonth').textContent=M[calM]+' '+calY;
+  var first=new Date(calY,calM,1), startDow=(first.getDay()+6)%7;
+  var dim=new Date(calY,calM+1,0).getDate();
+  var today=todayStr();
+  var h='';
+  ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(function(d){ h+='<div class="dow">'+d+'</div>' });
+  for(var i=0;i<startDow;i++) h+='<div></div>';
+  for(var d=1;d<=dim;d++){
+    var ds=calY+'-'+pad(calM+1)+'-'+pad(d);
+    var cls='day'; if(ds<today) cls+=' off'; if(ds===today) cls+=' today'; if(ds===selDate) cls+=' sel';
+    var free=0;
+    S.slots.forEach(function(s){ if(s.date===ds && s.open && slotAvail(s)>0) free++ });
+    h+='<div class="'+cls+'" onclick="pickDay(\''+ds+'\')">'+d+(free>0?'<span class="dot"></span>':'')+'</div>';
+  }
+  document.getElementById('calGrid').innerHTML=h;
+  renderCalDay();
+}
+function calShift(n){ calM+=n; if(calM<0){calM=11;calY--} if(calM>11){calM=0;calY++} renderCalendar() }
+function pickDay(ds){
+  if(ds<todayStr()) return;
+  selDate=ds; renderCalendar();
+}
+function renderCalDay(){
+  var el=document.getElementById('calDay');
+  if(!selDate){ el.innerHTML='<div class="empty">Выберите день в календаре, чтобы увидеть свободное время</div>'; return }
+  var slots=S.slots.filter(function(s){ return s.date===selDate }).sort(function(a,b){ return minutes(a.time)-minutes(b.time) });
+  if(!slots.length){ el.innerHTML='<div class="empty">На '+fmtDate(selDate)+' расписание ещё не открыто</div>'; return }
+  var h='<h2>'+fmtDate(selDate)+'</h2><div class="card">';
+  slots.forEach(function(s){
+    var a=slotAvail(s), inst=s.inst?instById(s.inst):null;
+    var info = !s.open ? '<span class="slot-full">Закрыто админом</span>'
+      : (a===0 ? '<span class="slot-full">Мест нет</span>'
+      : 'Свободно: <b>'+a+'</b> из '+s.cap+(inst?' · инструктор: <b>'+inst.name+'</b>':''));
+    var btn = (s.open && a>0) ? '<button class="btn small" onclick="openBook(null,\''+s.id+'\')">Записаться</button>' : '';
+    h+='<div class="slot-row"><span class="slot-time">'+s.time+'</span><span class="slot-info">'+info+'</span>'+btn+'</div>';
+  });
+  el.innerHTML=h+'</div>';
+}
+
+/* ================= ЗАПИСЬ ================= */
+var prefillSlot=null;
+function openBook(actId,slotId){
+  prefillSlot = slotId ? slotById(slotId) : null;
+  go('book');
+  if(actId) document.getElementById('bAct').value=actId;
+  updateTotal();
+}
+function openBookingForm(){
+  var fa=document.getElementById('bAct');
+  fa.innerHTML=S.activities.map(function(a){ return '<option value="'+a.id+'">'+a.name+'</option>' }).join('');
+  var fi=document.getElementById('bInst');
+  fi.innerHTML='<option value="any">Любой свободный</option>'+S.instructors.map(function(i){ return '<option value="'+i.id+'">'+i.name+' · '+i.spec+'</option>' }).join('');
+  var info=document.getElementById('bookSlotInfo');
+  if(prefillSlot){
+    info.classList.remove('hidden');
+    info.innerHTML='🗓️ '+fmtDate(prefillSlot.date)+', <b>'+prefillSlot.time+'</b> — свободно мест: <b>'+slotAvail(prefillSlot)+'</b>';
+    document.getElementById('bDate').value=prefillSlot.date;
+    document.getElementById('bTime').value=prefillSlot.time;
+  } else {
+    info.classList.add('hidden');
+  }
+  fillTimes(); renderDurPrices();
+  if(!prefillSlot){ document.getElementById('bDate').value=todayStr(); }
+}
+function fillTimes(){
+  var sel=document.getElementById('bTime');
+  var d=document.getElementById('bDate').value||todayStr();
+  var slots=S.slots.filter(function(s){ return s.date===d && s.open && slotAvail(s)>0 }).sort(function(a,b){ return minutes(a.time)-minutes(b.time) });
+  var cur=sel.value;
+  sel.innerHTML= slots.length
+    ? slots.map(function(s){ return '<option value="'+s.id+'">'+s.time+' · свободно '+slotAvail(s)+'</option>' }).join('')
+    : '<option value="">Нет свободных слотов на этот день</option>';
+  if(slots.some(function(s){return s.id===cur})) sel.value=cur;
+}
+function renderDurPrices(){
+  var a=actById(document.getElementById('bAct').value);
+  var box=document.getElementById('bDur');
+  if(!a){ box.innerHTML=''; return }
+  var prev=document.querySelector('input[name=dur]:checked');
+  var h='<div style="display:flex;gap:10px;margin-top:4px">';
+  [2,3].forEach(function(n){
+    var on = prev ? prev.value==n : n==2;
+    h+='<label style="flex:1;display:block;border:1px solid '+(on?'var(--acc)':'var(--line)')+';background:var(--bg2);border-radius:12px;padding:12px;cursor:pointer;text-align:center;color:var(--txt);font-size:14px">'
+      +'<input type="radio" name="dur" value="'+n+'" '+(on?'checked':'')+' onchange="updateTotal()" style="display:none;margin:0"><b style="display:block;font-size:15px;color:var(--txt)">'+n+' часа</b><span style="color:var(--acc);font-weight:700">'+(n===2?a.p2:a.p3)+' ₽</span></label>';
+  });
+  box.innerHTML=h+'</div>';
+  updateTotal();
+}
+function currentAct(){ return actById(document.getElementById('bAct').value) }
+function currentHours(){ var r=document.querySelector('input[name=dur]:checked'); return r?+r.value:2 }
+function updateTotal(){
+  var a=currentAct(); if(!a) return;
+  var n=currentHours();
+  var price = n===2 ? a.p2 : a.p3;
+  document.getElementById('totalVal').textContent=price+' ₽';
+  document.getElementById('totalDesc').textContent=a.name+' · '+n+' '+(n===2?'часа':'часа');
+}
+function checkSlotFree(){}
+var lastReceipt=null;
+function submitBook(ev){
+  ev.preventDefault();
+  var slotId=document.getElementById('bTime').value;
+  var sl=slotById(slotId);
+  if(!sl){ alert('Выберите время'); return false }
+  if(slotAvail(sl)===0){ alert('К сожалению, на это время мест уже нет — выберите другое'); fillTimes(); return false }
+  var name=document.getElementById('bName').value.trim();
+  var phone=document.getElementById('bPhone').value.trim();
+  if(name.length<2 || phone.replace(/\D/g,'').length<6){ alert('Заполните имя и телефон'); return false }
+  var a=currentAct(), n=currentHours();
+  var price = n===2 ? a.p2 : a.p3;
+  S.counter++;
+  var bk={id:uid(),num:S.counter,name:name,phone:phone,actId:a.id,actName:a.name,
+    date:sl.date,time:sl.time,slotId:sl.id,hours:n,inst:document.getElementById('bInst').value,
+    lvl:document.getElementById('bLvl').value,price:price,status:'new',ts:Date.now(),seen:true};
+  S.bookings.unshift(bk);
+  addFeed('book','🆕','Новая запись №'+bk.num+': '+name+' — '+a.name+', '+fmtDate(sl.date)+' в '+sl.time+' ('+n+' ч, '+price+' ₽)');
+  save();
+  lastReceipt=bk;
+  showReceipt(bk);
+  document.getElementById('bookForm').reset();
+  renderDurPrices();
+  return false;
+}
+function showReceipt(bk){
+  document.getElementById('rcNum').textContent='Квитанция № BC-'+bk.num;
+  var inst=instName(bk.inst);
+  document.getElementById('rcTable').innerHTML=
+    '<tr><td>Занятие</td><td>'+bk.actName+'</td></tr>'+
+    '<tr><td>Уровень</td><td>'+bk.lvl+'</td></tr>'+
+    '<tr><td>Дата</td><td>'+fmtDate(bk.date)+'</td></tr>'+
+    '<tr><td>Время</td><td>'+bk.time+'</td></tr>'+
+    '<tr><td>Длительность</td><td>'+bk.hours+' '+(bk.hours===2?'часа':'часа')+'</td></tr>'+
+    '<tr><td>Инструктор</td><td>'+inst+'</td></tr>'+
+    '<tr><td>Клиент</td><td>'+bk.name+'</td></tr>'+
+    '<tr><td>Телефон</td><td>'+bk.phone+'</td></tr>'+
+    '<tr class="total"><td>К оплате</td><td>'+bk.price+' ₽</td></tr>';
+  document.getElementById('receiptOverlay').classList.remove('hidden');
+}
+function closeReceipt(){ document.getElementById('receiptOverlay').classList.add('hidden'); go('bookings') }
+function downloadReceipt(){
+  if(!lastReceipt) return;
+  var b=lastReceipt;
+  var txt='BORD CLUB — квитанция № BC-'+b.num+'\n'+
+    '--------------------------------\n'+
+    'Занятие: '+b.actName+'\nУровень: '+b.lvl+'\nДата: '+fmtDate(b.date)+'\nВремя: '+b.time+
+    '\nДлительность: '+b.hours+' ч\nИнструктор: '+instName(b.inst)+
+    '\nКлиент: '+b.name+'\nТелефон: '+b.phone+'\nК оплате: '+b.price+' ₽\n'+
+    '--------------------------------\n'+S.settings.club+' · '+S.settings.addr+' · '+S.settings.phone;
+  var blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='bordclub_kvitantiya_BC-'+b.num+'.txt';
+  a.click();
+}
+
+/* ================= МОИ ЗАПИСИ ================= */
+function renderBookings(){
+  var mine=S.bookings;
+  var banner=document.getElementById('notifyBanner');
+  var conf=mine.filter(function(b){ return b.status==='ok' && !b.seen });
+  banner.innerHTML='';
+  if(conf.length){
+    var b=conf[0];
+    banner.innerHTML='<div class="banner ok">🔔 Вашу запись подтвердил администратор — <b>'+b.actName+', '+fmtDate(b.date)+' в '+b.time+'</b>. Инструктор: '+instName(b.inst)+'.</div>';
+  }
+  mine.forEach(function(b){ b.seen=true });
+  save();
+  var el=document.getElementById('bookingsList');
+  if(!mine.length){ el.innerHTML='<div class="empty">Пока нет записей. Выберите занятие в <a href="#" onclick="go(\'catalog\');return false" style="color:var(--acc)">каталоге</a></div>'; return }
+  var st={new:['Новая · ждёт подтверждения','new'],ok:['Подтверждена','ok'],cancel:['Отменена','cancel']};
+  var h='';
+  mine.forEach(function(b){
+    h+='<div class="bk-item"><div class="r1"><b>'+b.actName+'</b><span class="pill '+st[b.status][1]+'">'+st[b.status][0]+'</span></div>'+
+      '<div class="meta">№ BC-'+b.num+' · '+fmtDate(b.date)+', <b>'+b.time+'</b> · '+b.hours+' ч · инструктор: <b>'+instName(b.inst)+'</b><br>Сумма: <b>'+b.price+' ₽</b></div></div>';
+  });
+  el.innerHTML=h;
+}
+
+/* ================= АДМИН ================= */
+var logged=false, admTab='overview';
+function adminLogin(){
+  var l=document.getElementById('aLogin').value.trim();
+  var p=document.getElementById('aPass').value;
+  if(l==='admin' && p===S.settings.pass){
+    logged=true; renderAdmin();
+  } else alert('Неверный логин или пароль');
+}
+function renderAdmin(){
+  document.getElementById('adminLogin').classList.toggle('hidden',logged);
+  document.getElementById('adminPanel').classList.toggle('hidden',!logged);
+  if(!logged) return;
+  var tabs=[['overview','📊 Обзор'],['feed','🔔 Лента'],['schedule','🗓️ Расписание'],['abookings','📋 Записи'],['acts','🏂 Занятия'],['insts','👤 Инструкторы'],['settings','⚙️ Настройки']];
+  document.getElementById('adminNav').innerHTML=tabs.map(function(t){
+    return '<button class="chip '+(admTab===t[0]?'on':'')+'" onclick="admTab=\''+t[0]+'\';renderAdmin()">'+t[1]+'</button>';
+  }).join('');
+  var el=document.getElementById('adminBody');
+  if(admTab==='overview') el.innerHTML=adminOverview();
+  if(admTab==='feed') el.innerHTML=adminFeed();
+  if(admTab==='schedule') el.innerHTML=adminSchedule();
+  if(admTab==='abookings') el.innerHTML=adminBookings();
+  if(admTab==='acts') el.innerHTML=adminActs();
+  if(admTab==='insts') el.innerHTML=adminInsts();
+  if(admTab==='settings') el.innerHTML=adminSettings();
+  updateBadge();
+}
+function adminOverview(){
+  var newB=S.bookings.filter(function(b){return b.status==='new'});
+  var okB=S.bookings.filter(function(b){return b.status==='ok'});
+  var today=todayStr();
+  var rev=S.bookings.filter(function(b){return b.status!=='cancel'}).reduce(function(s,b){return s+b.price},0);
+  var counts={};
+  S.bookings.forEach(function(b){ if(b.status!=='cancel') counts[b.actName]=(counts[b.actName]||0)+1 });
+  var pop=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]}).slice(0,3);
+  var popH=pop.length?pop.map(function(n,i){return '<div class="top3" style="padding:6px 0"><span class="rank">'+(i+1)+'</span><span>'+n+' — <b>'+counts[n]+'</b> записей</span></div>'}).join(''):'<div class="empty">Пока нет записей</div>';
+  return '<h2>Обзор</h2><div class="grid g3">'+
+    '<div class="stat"><div class="v">'+newB.length+'</div><div class="t">новых заявок</div></div>'+
+    '<div class="stat"><div class="v">'+okB.length+'</div><div class="t">подтверждено</div></div>'+
+    '<div class="stat"><div class="v">'+rev+' ₽</div><div class="t">ожидаемая выручка</div></div></div>'+
+    '<div class="card" style="margin-top:12px"><h3>Топ занятий</h3>'+popH+'</div>'+
+    '<div class="card"><h3>События сегодня</h3>'+ (S.feed.filter(function(f){return fmtDT(f.ts).slice(0,5)===today.slice(8,10)+'.'+today.slice(5,7)}).slice(0,5).map(function(f){return '<div class="feed-item"><span class="fi">'+f.icon+'</span><div>'+f.text+'<div class="ft">'+fmtDT(f.ts)+'</div></div></div>'}).join('')||'<div class="empty">Событий пока нет</div>') +'</div>';
+}
+function adminFeed(){
+  var unread=S.feed.filter(function(f){return !f.read}).length;
+  var h='<h2>Лента событий</h2>'+(unread?'<div class="banner warn">Непрочитанных событий: '+unread+' <button class="btn small ghost" style="margin-left:8px" onclick="markFeedRead()">Отметить прочитанным</button></div>':'');
+  if(!S.feed.length) return h+'<div class="empty">Событий пока нет — ждём первых записей</div>';
+  h+='<div class="card">'+S.feed.map(function(f){
+    return '<div class="feed-item '+(f.read?'':'unread')+'"><span class="fi">'+f.icon+'</span><div>'+f.text+'<div class="ft">'+fmtDT(f.ts)+'</div></div></div>';
+  }).join('')+'</div>';
+  return h;
+}
+function markFeedRead(){ S.feed.forEach(function(f){f.read=true}); save(); renderAdmin() }
+var schDate=todayStr();
+function adminSchedule(){
+  var slots=S.slots.filter(function(s){ return s.date===schDate }).sort(function(a,b){ return minutes(a.time)-minutes(b.time) });
+  var h='<h2>Расписание</h2>'+
+    '<div class="mrow"><input type="date" id="schDate" value="'+schDate+'" onchange="schDate=this.value;renderAdmin()" style="flex:1"><button class="btn small ghost" onclick="schDay(-1)">←</button><button class="btn small ghost" onclick="schDay(1)">→</button></div>'+
+    '<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'+
+      '<button class="btn small" onclick="genDay()">Сгенерировать день</button>'+
+      '<button class="btn small ghost" onclick="copyWeek()">Скопировать на 7 дней</button></div>';
+  if(!slots.length) h+='<div class="empty">Слотов на этот день нет — сгенерируйте день или добавьте вручную</div>';
+  slots.forEach(function(s){
+    var a=slotAvail(s);
+    h+='<div class="sch-row"><span class="st">'+s.time+'</span>'+
+      '<div class="sw '+(s.open?'on':'')+'" onclick="toggleSlot(\''+s.id+'\')" title="открыт/закрыт"></div>'+
+      '<input type="range" min="1" max="10" value="'+s.cap+'" oninput="setCap(\''+s.id+'\',this.value)">'+
+      '<span class="sub" style="min-width:70px;font-size:12px">мест: '+(a)+'/'+s.cap+'</span>'+
+      '<select onchange="setInst(\''+s.id+'\',this.value)"><option value="">без инструктора</option>'+S.instructors.map(function(i){ return '<option value="'+i.id+'" '+(s.inst==i.id?'selected':'')+'>'+i.name+'</option>' }).join('')+'</select>'+
+      (a===s.cap?'<button class="btn small danger" onclick="delSlot(\''+s.id+'\')">✕</button>':'<span class="sub" style="font-size:11px">есть записи</span>')+
+    '</div>';
+  });
+  h+='<div style="display:flex;gap:8px;margin-top:14px"><input type="time" id="newSlotTime" step="600" style="flex:1"><button class="btn small" onclick="addSlot()">Добавить слот</button></div></div>';
+  return h;
+}
+function schDay(n){ schDate=addDays(schDate,n); renderAdmin() }
+function toggleSlot(id){ var s=slotById(id); s.open=!s.open; save(); renderAdmin() }
+function setCap(id,v){ var s=slotById(id); s.cap=+v; save(); renderAdmin() }
+function setInst(id,v){ var s=slotById(id); s.inst=v; save() }
+function delSlot(id){ S.slots=S.slots.filter(function(s){return s.id!==id}); save(); renderAdmin() }
+function addSlot(){
+  var t=document.getElementById('newSlotTime').value;
+  if(!t){ alert('Укажите время'); return }
+  S.slots.push({id:uid(),date:schDate,time:t,cap:S.settings.cap,open:true,inst:''});
+  save(); renderAdmin();
+}
+function genDay(){
+  for(var m=S.settings.start*60; m<S.settings.end*60; m+=S.settings.interval){
+    var t=tstr(m);
+    var ex=S.slots.some(function(s){return s.date===schDate && s.time===t});
+    if(!ex) S.slots.push({id:uid(),date:schDate,time:t,cap:S.settings.cap,open:true,inst:''});
+  }
+  save(); renderAdmin();
+}
+function copyWeek(){
+  var src=S.slots.filter(function(s){return s.date===schDate});
+  if(!src.length){ alert('На этот день нет слотов для копирования'); return }
+  for(var i=1;i<=7;i++){
+    var d=addDays(schDate,i);
+    src.forEach(function(s){
+      var ex=S.slots.some(function(x){return x.date===d && x.time===s.time});
+      if(!ex) S.slots.push({id:uid(),date:d,time:s.time,cap:s.cap,open:s.open,inst:''});
+    });
+  }
+  save(); renderAdmin(); alert('Расписание скопировано на 7 дней вперёд');
+}
+var bkFilter='all';
+function adminBookings(){
+  var list=S.bookings.filter(function(b){ return bkFilter==='all' || b.status===bkFilter });
+  var h='<h2>Записи клиентов</h2><div>'+[['all','Все'],['new','Новые'],['ok','Подтверждённые'],['cancel','Отменённые']].map(function(f){ return '<span class="chip '+(bkFilter===f[0]?'on':'')+'" onclick="bkFilter=\''+f[0]+'\';renderAdmin()">'+f[1]+'</span>' }).join('')+'</div>';
+  if(!list.length) return h+'<div class="empty">Записей нет</div>';
+  h+='<div class="card">';
+  list.forEach(function(b){
+    h+='<div class="bk-item"><div class="r1"><b>№ BC-'+b.num+' · '+b.name+'</b><span class="pill '+({new:'new',ok:'ok',cancel:'cancel'})[b.status]+'">'+({new:'новая',ok:'подтверждена',cancel:'отменена'})[b.status]+'</span></div>'+
+      '<div class="meta">'+b.actName+' · '+fmtDate(b.date)+', <b>'+b.time+'</b> · '+b.hours+' ч · инструктор: <b>'+instName(b.inst)+'</b><br>'+b.phone+' · <b>'+b.price+' ₽</b></div>'+
+      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'+
+      (b.status==='new'?'<button class="btn small ok" onclick="bkConfirm(\''+b.id+'\')">Подтвердить</button><button class="btn small danger" onclick="bkCancel(\''+b.id+'\')">Отменить</button>':'')+
+      '<button class="btn small danger" onclick="bkDelete(\''+b.id+'\')">Удалить</button></div></div>';
+  });
+  h+='</div><button class="btn ghost block" onclick="exportCSV()">Экспорт в CSV</button>';
+  return h;
+}
+function bkConfirm(id){
+  var b=S.bookings.find(function(x){return x.id===id});
+  b.status='ok'; b.seen=false;
+  addFeed('ok','✅','Запись №'+b.num+' подтверждена: '+b.name+', '+b.actName+', '+fmtDate(b.date)+' '+b.time);
+  save(); renderAdmin();
+}
+function bkCancel(id){
+  var b=S.bookings.find(function(x){return x.id===id});
+  b.status='cancel';
+  addFeed('c','❌','Запись №'+b.num+' отменена админом: '+b.name+', '+fmtDate(b.date)+' '+b.time);
+  save(); renderAdmin();
+}
+function bkDelete(id){ S.bookings=S.bookings.filter(function(x){return x.id!==id}); save(); renderAdmin() }
+function exportCSV(){
+  var rows=[['Номер','Клиент','Телефон','Занятие','Дата','Время','Часы','Инструктор','Сумма','Статус']];
+  S.bookings.forEach(function(b){
+    rows.push(['BC-'+b.num,b.name,b.phone,b.actName,b.date,b.time,b.hours,instName(b.inst),b.price,b.status]);
+  });
+  var csv='\uFEFF'+rows.map(function(r){return r.join(';')}).join('\r\n');
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='bordclub_zapisi.csv'; a.click();
+}
+var editAct=null;
+function adminActs(){
+  var h='<h2>Занятия</h2><div class="card">';
+  S.activities.forEach(function(a){
+    h+='<div class="sch-row"><div style="flex:1"><b>'+a.name+'</b><div class="sub" style="font-size:12px">2 ч — '+a.p2+' ₽ · 3 ч — '+a.p3+' ₽</div></div>'+
+      '<button class="btn small ghost" onclick="editAct='+a.id+';renderAdmin()">Изменить</button>'+
+      '<button class="btn small danger" onclick="delAct('+a.id+')">✕</button></div>';
+  });
+  var e = editAct ? S.activities.find(function(a){return a.id===editAct}) : null;
+  h+='<h3>'+(e?'Редактирование: '+e.name:'Новое занятие')+'</h3>'+
+    '<input type="hidden" id="eActId" value="'+(e?e.id:'')+'">'+
+    '<label>Название</label><input id="eName" value="'+(e?e.name:'')+'">'+
+    '<label>Описание</label><input id="eDesc" value="'+(e?e.desc:'')+'">'+
+    '<div class="grid g2"><div><label>Цена 2 часа, ₽</label><input type="number" id="eP2" value="'+(e?e.p2:'')+'"></div>'+
+    '<div><label>Цена 3 часа, ₽</label><input type="number" id="eP3" value="'+(e?e.p3:'')+'"></div></div>'+
+    '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="saveAct()">'+(e?'Сохранить':'Добавить')+'</button>'+(e?'<button class="btn ghost" onclick="editAct=null;renderAdmin()">Отмена</button>':'')+'</div>';
+  return h+'</div>';
+}
+function delAct(id){ if(!confirm('Удалить занятие?')) return; S.activities=S.activities.filter(function(a){return a.id!==id}); save(); renderAdmin() }
+function saveAct(){
+  var id=document.getElementById('eActId').value;
+  var name=document.getElementById('eName').value.trim();
+  var p2=+document.getElementById('eP2').value, p3=+document.getElementById('eP3').value;
+  if(!name || !p2 || !p3){ alert('Заполните название и цены'); return }
+  if(id){
+    var a=actById(+id); a.name=name; a.desc=document.getElementById('eDesc').value.trim(); a.p2=p2; a.p3=p3;
+  } else {
+    S.activities.push({id:Date.now(),name:name,desc:document.getElementById('eDesc').value.trim(),p2:p2,p3:p3});
+  }
+  editAct=null; save(); renderAdmin();
+}
+function adminInsts(){
+  var h='<h2>Инструкторы</h2><div class="card">';
+  S.instructors.forEach(function(i){
+    h+='<div class="sch-row"><div style="flex:1"><b>'+i.name+'</b><div class="sub" style="font-size:12px">'+i.spec+'</div></div><button class="btn small danger" onclick="delInst('+i.id+')">✕</button></div>';
+  });
+  h+='<h3>Добавить инструктора</h3><label>Имя</label><input id="iName"><label>Специализация</label><input id="iSpec" placeholder="Карвинг, фристайл">'+
+    '<button class="btn" style="margin-top:12px" onclick="addInst()">Добавить</button></div>';
+  return h;
+}
+function delInst(id){
+  S.slots.forEach(function(s){ if(s.inst==id) s.inst='' });
+  S.instructors=S.instructors.filter(function(i){return i.id!==id});
+  save(); renderAdmin();
+}
+function addInst(){
+  var n=document.getElementById('iName').value.trim();
+  var sp=document.getElementById('iSpec').value.trim();
+  if(!n){ alert('Укажите имя'); return }
+  S.instructors.push({id:Date.now(),name:n,spec:sp||'универсал'});
+  save(); renderAdmin();
+}
+function adminSettings(){
+  var s=S.settings;
+  return '<h2>Настройки</h2><div class="card">'+
+    '<label>Название клуба</label><input id="sClub" value="'+s.club+'">'+
+    '<label>Телефон</label><input id="sPhone" value="'+s.phone+'">'+
+    '<label>Адрес</label><input id="sAddr" value="'+s.addr+'">'+
+    '<div class="grid g3"><div><label>Начало, ч</label><input type="number" id="sStart" value="'+s.start+'"></div>'+
+    '<div><label>Конец, ч</label><input type="number" id="sEnd" value="'+s.end+'"></div>'+
+    '<div><label>Интервал, мин</label><input type="number" id="sInt" value="'+s.interval+'"></div></div>'+
+    '<label>Мест по умолчанию в слоте</label><input type="number" id="sCap" value="'+s.cap+'">'+
+    '<button class="btn" style="margin-top:14px" onclick="saveSettings()">Сохранить настройки</button></div>'+
+    '<div class="card"><h3>Смена пароля админа</h3>'+
+    '<label>Текущий пароль</label><input type="password" id="pOld">'+
+    '<label>Новый пароль</label><input type="password" id="pNew">'+
+    '<button class="btn" style="margin-top:12px" onclick="changePass()">Сменить пароль</button></div>'+
+    '<div class="card"><h3>Сброс данных</h3><p class="sub" style="margin-bottom:10px">Удалит все занятия, записи, слоты и вернёт демо-данные.</p><button class="btn danger" onclick="resetAll()">Сбросить всё</button></div>';
+}
+function saveSettings(){
+  var s=S.settings;
+  s.club=document.getElementById('sClub').value.trim()||s.club;
+  s.phone=document.getElementById('sPhone').value.trim();
+  s.addr=document.getElementById('sAddr').value.trim();
+  s.start=+document.getElementById('sStart').value||10;
+  s.end=+document.getElementById('sEnd').value||20;
+  s.interval=+document.getElementById('sInt').value||120;
+  s.cap=+document.getElementById('sCap').value||6;
+  save(); renderAdmin(); alert('Настройки сохранены');
+}
+function changePass(){
+  var o=document.getElementById('pOld').value, n=document.getElementById('pNew').value;
+  if(o!==S.settings.pass){ alert('Текущий пароль неверен'); return }
+  if(n.length<4){ alert('Новый пароль слишком короткий'); return }
+  S.settings.pass=n; save(); alert('Пароль изменён'); renderAdmin();
+}
+function resetAll(){ if(!confirm('Точно сбросить все данные?')) return; localStorage.removeItem(LS); logged=false; load(); renderAdmin(); go('home') }
+
+/* ================= СТАРТ ================= */
+load();
+document.getElementById('logoBox').innerHTML=logoSVG(36);
+go('home');
+</script>
+</body>
+</html>
